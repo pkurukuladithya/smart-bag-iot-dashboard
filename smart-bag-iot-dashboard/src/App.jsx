@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import "./App.css";
+import Auth from "./components/Auth";
 
 /* ─── helpers ─────────────────────────────────────────────── */
 function formatTime(d) {
@@ -595,6 +596,7 @@ function AlertsSummary({ history }) {
 
 /* ─── Main App ─────────────────────────────────────────────── */
 function App() {
+  const [session, setSession] = useState(null);
   const [bags, setBags]               = useState([]);
   const [selectedBag, setSelectedBag] = useState(null);
   const [latest, setLatest]           = useState(null);
@@ -636,6 +638,7 @@ function App() {
         bag_code:    bagCode,
         child_name:  childName,
         parent_name: parentName || null,
+        parent_id:   session?.user?.id,
       })
       .select()
       .single();
@@ -706,9 +709,32 @@ function App() {
 
   const isOnline = deviceStatus?.is_online === true;
 
-  /* ── initial load ── */
+  /* ── initial load and auth listener ── */
   useEffect(() => {
-    loadBags();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      if (session) {
+        loadBags();
+      } else {
+        setLoading(false);
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      if (session) {
+        loadBags();
+      } else {
+        setBags([]);
+        setSelectedBag(null);
+        setLatest(null);
+        setHistory([]);
+        setDeviceStatus(null);
+        setLoading(false);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   /* ── realtime subscriptions ── */
@@ -763,6 +789,21 @@ function App() {
   }, [selectedBag?.id]);
 
   /* ── render ── */
+  if (loading && !session) {
+    return (
+      <div className="auth-overlay">
+        <div className="auth-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '200px' }}>
+          <div className="loading-spinner" aria-hidden="true"></div>
+          <p style={{ marginTop: '16px', color: 'var(--gray)', fontWeight: '600' }}>Checking session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return <Auth onAuthSuccess={(sess) => setSession(sess)} />;
+  }
+
   return (
     <div className="app-shell">
       <Sidebar realtimeStatus={realtimeStatus} />
@@ -785,9 +826,30 @@ function App() {
               </span>
             )}
             <div className="profile-chip" role="button" tabIndex={0} aria-label="Parent User profile">
-              <div className="avatar" aria-hidden="true">P</div>
-              <span>Parent User</span>
+              <div className="avatar" aria-hidden="true">
+                {session?.user?.email?.charAt(0).toUpperCase() || 'P'}
+              </div>
+              <span>{session?.user?.email?.split("@")[0] || 'Parent User'}</span>
             </div>
+            <button
+              className="btn-secondary"
+              style={{
+                padding: "8px 14px",
+                borderRadius: "var(--radius-sm)",
+                fontSize: "13px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                border: "1px solid var(--border)",
+                background: "var(--page-bg)",
+                cursor: "pointer",
+                fontWeight: "600",
+                fontFamily: "var(--font)"
+              }}
+              onClick={() => supabase.auth.signOut()}
+            >
+              🚪 Sign Out
+            </button>
             <button
               className="btn-add-bag"
               id="add-new-bag-btn"

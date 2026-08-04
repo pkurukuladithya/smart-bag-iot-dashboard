@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 Network & Systems Engineering FYP Ideas</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#050B14',
+                            card: 'rgba(13, 22, 37, 0.7)',
+                            border: 'rgba(56, 189, 248, 0.2)',
+                            primary: '#38bdf8',
+                            secondary: '#818cf8',
+                            accent: '#34d399',
+                            glow: 'rgba(56, 189, 248, 0.5)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #050B14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        /* Dynamic Network Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at center, #0a1128 0%, #050B14 100%);
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--tw-colors-cyber-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--tw-colors-cyber-border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(56, 189, 248, 0.6);
+            box-shadow: 0 15px 30px -10px rgba(56, 189, 248, 0.3), 
+                        inset 0 0 20px rgba(56, 189, 248, 0.05);
+        }
+
+        /* Category Badges */
+        .badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Hardware Tags */
+        .hw-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .hw-tag:hover {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: var(--tw-colors-cyber-primary);
+        }
+
+        /* Image Overlays for modern look */
+        .img-container {
+            position: relative;
+            overflow: hidden;
+        }
+        .img-container::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, #050B14 100%);
+            pointer-events: none;
+        }
+        .project-img {
+            transition: transform 0.7s ease;
+        }
+        .glass-card:hover .project-img {
+            transform: scale(1.05);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050B14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+        
+        /* Filter Button Active State */
+        .filter-btn.active {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #050B14;
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyber-primary selection:text-cyber-dark">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <header class="text-center mb-16">
+            <div class="inline-block mb-4 px-4 py-1 rounded-full border border-cyber-primary/30 bg-cyber-primary/10 text-cyber-primary text-sm font-mono tracking-widest uppercase animate-pulse">
+                <i class="fa-solid fa-network-wired mr-2"></i> 2026 Future-Ready Architecture
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 bg-clip-text text-transparent bg-gradient-to-r from-cyber-primary via-cyber-secondary to-purple-400 drop-shadow-lg">
+                Systems & Network <br/> Engineering FYP
+            </h1>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto mb-8 font-light">
+                Explore 10 enterprise-grade final year project architectures utilizing your dedicated edge stack: <span class="text-white font-mono bg-white/10 px-2 py-1 rounded text-sm">Raspberry Pi</span>, <span class="text-white font-mono bg-white/10 px-2 py-1 rounded text-sm">Router</span>, <span class="text-white font-mono bg-white/10 px-2 py-1 rounded text-sm">ESP32</span>, and <span class="text-white font-mono bg-white/10 px-2 py-1 rounded text-sm">Arduino Uno</span>.
+            </p>
+            
+            <!-- Filters -->
+            <div class="flex flex-wrap justify-center gap-4 mt-8" id="filters">
+                <button class="filter-btn active px-6 py-2 rounded-full border border-slate-700 text-slate-300 hover:border-cyber-primary hover:text-white transition-all duration-300" data-filter="all">All Projects</button>
+                <button class="filter-btn px-6 py-2 rounded-full border border-slate-700 text-slate-300 hover:border-cyber-primary hover:text-white transition-all duration-300" data-filter="security">Cybersecurity & ZTA</button>
+                <button class="filter-btn px-6 py-2 rounded-full border border-slate-700 text-slate-300 hover:border-cyber-primary hover:text-white transition-all duration-300" data-filter="automation">NetDevOps & Automation</button>
+                <button class="filter-btn px-6 py-2 rounded-full border border-slate-700 text-slate-300 hover:border-cyber-primary hover:text-white transition-all duration-300" data-filter="edge">Edge Computing & Comms</button>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-8" id="project-grid">
+            
+            <!-- Project 1 -->
+            <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="automation">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/38bdf8?text=Out-Of-Band+Network" alt="OOB Network" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-blue-500/20 text-blue-300 border border-blue-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-blue-500/20">
+                        NetDevOps
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">1. Out-of-Band (OOB) Infrastructure Recovery</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-bolt text-cyber-primary"></i> 2026 Trend: Hyper-Resilient Edge Networks
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        When a core router's routing table corrupts, SSH is lost. Build a fail-safe, air-gapped management network that can physically inject recovery commands via serial when traditional IP networking fails completely.
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyber-primary text-xs mr-3 mt-0.5">Router</span> <span>The target device simulating a catastrophic IP failure.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyber-primary text-xs mr-3 mt-0.5">RasPi</span> <span>Primary network health monitor & alert server.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyber-primary text-xs mr-3 mt-0.5">ESP32</span> <span>OOB receiver on a secondary band (e.g., Cellular/Bluetooth).</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyber-primary text-xs mr-3 mt-0.5">Uno</span> <span>Wired to Router console port, translates ESP32 commands to serial CLI injections.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Project 2 -->
+            <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="security">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/818cf8?text=Post-Quantum+Sim" alt="Post-Quantum Cryptography" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-purple-500/20 text-purple-300 border border-purple-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-purple-500/20">
+                        Security
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">2. PQC (Post-Quantum Crypto) Migration Simulator</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-shield-halved text-cyber-secondary"></i> 2026 Trend: NIST PQC Standards (Kyber)
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        RSA is vulnerable to quantum attacks. Implement NIST's new quantum-resistant algorithms and analyze the impact of massive cryptographic key sizes on network latency, throughput, and edge device performance.
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyber-secondary text-xs mr-3 mt-0.5">RasPi</span> <span>Acts as a Post-Quantum Certificate Authority (CA) & TLS Server.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyber-secondary text-xs mr-3 mt-0.5">Router</span> <span>Implements QoS shaping to simulate WAN latency.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyber-secondary text-xs mr-3 mt-0.5">ESP32</span> <span>Edge client executing PQC mbedTLS handshakes.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyber-secondary text-xs mr-3 mt-0.5">Uno</span> <span>Monitors ESP32 memory/CPU overhead during cryptographic operations.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Project 3 -->
+            <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="security">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/f43f5e?text=WIPS+Containment" alt="Rogue AP Containment" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-rose-500/20 text-rose-300 border border-rose-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-rose-500/20">
+                        Security
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">3. Distributed Rogue AP Containment System</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-wifi text-rose-400"></i> 2026 Trend: Autonomous Edge WIPS
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        Build a distributed Wireless Intrusion Prevention System (WIPS) that actively scans the RF spectrum for Evil Twins and Deauth attacks, autonomously reconfiguring the main network to isolate compromised clients.
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-rose-400 text-xs mr-3 mt-0.5">ESP32</span> <span>Sniffs 802.11 management frames in promiscuous mode for anomalies.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-rose-400 text-xs mr-3 mt-0.5">Router</span> <span>The legitimate corporate Access Point.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-rose-400 text-xs mr-3 mt-0.5">RasPi</span> <span>WIPS Controller aggregating ESP32 data & pushing ACL blocks to the router.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-rose-400 text-xs mr-3 mt-0.5">Uno</span> <span>Physical Threat-Level Dashboard (Red/Yellow/Green alerting).</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Project 4 -->
+            <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="edge">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/10b981?text=Green+Networking" alt="Energy-Aware Routing" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-emerald-500/20">
+                        Edge Computing
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">4. Energy-Aware Dynamic SDN Routing</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-leaf text-emerald-400"></i> 2026 Trend: Carbon-Aware Computing
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        Move beyond OSPF/BGP. Implement an SDN (Software Defined Network) paradigm where traffic is routed not just by shortest path, but dynamically away from nodes with low power reserves or high carbon footprint.
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-emerald-400 text-xs mr-3 mt-0.5">Uno</span> <span>Simulates/Measures real-time power draw of remote edge nodes.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-emerald-400 text-xs mr-3 mt-0.5">ESP32</span> <span>Transmits power telemetry via MQTT to the controller.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-emerald-400 text-xs mr-3 mt-0.5">RasPi</span> <span>SDN Controller running the energy-aware routing algorithm.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-emerald-400 text-xs mr-3 mt-0.5">Router</span> <span>Forwarding plane receiving dynamic route injection from the Pi.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Project 5 -->
+            <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="automation">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/eab308?text=Network+Digital+Twin" alt="Digital Twin" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-yellow-500/20 text-yellow-300 border border-yellow-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-yellow-500/20">
+                        NetDevOps
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">5. eBPF Network Traffic Digital Twin</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-vr-cardboard text-yellow-400"></i> 2026 Trend: Digital Twins & Observability
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        Create a real-time, simulated replica of your physical network state in a web app. Test firewall rules and configurations in the twin before using automation (Ansible) to push them to physical hardware safely.
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-yellow-400 text-xs mr-3 mt-0.5">Router</span> <span>The physical environment passing live baseline traffic.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-yellow-400 text-xs mr-3 mt-0.5">RasPi</span> <span>Ingests telemetry, hosts the Web-based Twin UI, and deploys configs.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-yellow-400 text-xs mr-3 mt-0.5">ESP32</span> <span>Generates synthetic TCP/UDP load mimicking user behavior.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-yellow-400 text-xs mr-3 mt-0.5">Uno</span> <span>Emulates an industrial legacy endpoint interacting with the network.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Project 6 -->
+            <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="security">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/06b6d4?text=Zero+Trust+Arch" alt="Zero Trust Architecture" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-cyan-500/20">
+                        Security
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">6. Zero Trust Micro-Segmentation Engine</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-fingerprint text-cyan-400"></i> 2026 Trend: Zero Trust Architecture (ZTA)
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        VLANs are obsolete. Build an identity-driven network where the router drops everything by default. Devices must authenticate cryptographically to open a temporary, micro-segmented communication tunnel.
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyan-400 text-xs mr-3 mt-0.5">RasPi</span> <span>Hosts Identity Provider (IdP) and Zero Trust policy engine.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyan-400 text-xs mr-3 mt-0.5">Router</span> <span>Configured with default-deny ACLs, modified dynamically by the Pi.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyan-400 text-xs mr-3 mt-0.5">ESP32</span> <span>Untrusted client that must pass mTLS authentication to the Pi.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-cyan-400 text-xs mr-3 mt-0.5">Uno</span> <span>The protected enterprise resource only accessible post-authentication.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+             <!-- Project 7 -->
+             <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="edge">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/f97316?text=High+Latency+Protocol" alt="Custom Protocol" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-orange-500/20 text-orange-300 border border-orange-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-orange-500/20">
+                        Edge Comms
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">7. High-Latency Transport Protocol Design</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-satellite text-orange-400"></i> 2026 Trend: Next-Gen UDP/QUIC Evolutions
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        TCP collapses under extreme packet loss. Design your own custom C++ transport layer protocol optimized for hostile environments (satellite, underwater) handling custom FEC (Forward Error Correction).
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-orange-400 text-xs mr-3 mt-0.5">Router</span> <span>Uses Traffic Control (tc) to artificially inject 30% packet loss.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-orange-400 text-xs mr-3 mt-0.5">ESP32</span> <span>The client transmitting data using your custom protocol.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-orange-400 text-xs mr-3 mt-0.5">RasPi</span> <span>The server receiving data, benchmarking throughput against standard TCP.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-orange-400 text-xs mr-3 mt-0.5">Uno</span> <span>Generates continuous pseudo-random data streams for transmission.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Project 8 -->
+            <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="security">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/ec4899?text=Autonomous+Deception" alt="Honeypot" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-pink-500/20 text-pink-300 border border-pink-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-pink-500/20">
+                        Security
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">8. Autonomous Network Deception (Honeypot)</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-spider text-pink-400"></i> 2026 Trend: Active Cyber Defense
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        Instead of just dropping malicious packets, trap the attacker. Build a network that detects scanning behavior and dynamically creates fake, vulnerable services on the fly to observe attacker TTPs.
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-pink-400 text-xs mr-3 mt-0.5">RasPi</span> <span>Runs Suricata/Snort IDS. Detects Nmap scans on the network.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-pink-400 text-xs mr-3 mt-0.5">Router</span> <span>Forwards traffic and redirects suspicious IPs to the decoy.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-pink-400 text-xs mr-3 mt-0.5">ESP32</span> <span>The chameleon decoy. Opens fake FTP/Telnet ports on command.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-pink-400 text-xs mr-3 mt-0.5">Uno</span> <span>Simulates a fake SCADA interface for attackers to interact with.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+             <!-- Project 9 -->
+             <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="edge">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/a855f7?text=Decentralized+CDN" alt="Edge CDN" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-fuchsia-500/20">
+                        Edge Computing
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">9. Decentralized Edge CDN (dCDN)</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-server text-fuchsia-400"></i> 2026 Trend: Peer-to-Peer Edge Caching
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        Reduce WAN bottlenecks by building a localized, peer-to-peer caching network. If one edge device requests a large file, subsequent requests are served locally from hardware caches rather than the cloud.
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-fuchsia-400 text-xs mr-3 mt-0.5">RasPi</span> <span>The primary tracker, indexer, and DNS redirector for cached files.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-fuchsia-400 text-xs mr-3 mt-0.5">Router</span> <span>The Local Area Network backbone.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-fuchsia-400 text-xs mr-3 mt-0.5">ESP32</span> <span>Acts as a lightweight Edge Cache node holding file chunks.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-fuchsia-400 text-xs mr-3 mt-0.5">Uno</span> <span>Client simulating continuous requests for firmware updates.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Project 10 -->
+            <article class="glass-card rounded-2xl overflow-hidden project-card" data-category="automation">
+                <div class="img-container h-48 w-full relative">
+                    <img src="https://placehold.co/800x400/0f172a/dc2626?text=Chaos+Engineering" alt="Network Fuzzer" class="project-img object-cover w-full h-full opacity-80">
+                    <div class="badge bg-red-500/20 text-red-300 border border-red-500/50 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase shadow-lg shadow-red-500/20">
+                        NetDevOps
+                    </div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-white mb-2">10. HITL Network Chaos Fuzzer</h3>
+                    <div class="flex items-center gap-2 text-cyber-accent text-sm font-mono mb-4">
+                        <i class="fa-solid fa-fire-flame-curved text-red-400"></i> 2026 Trend: Chaos Engineering & NRE
+                    </div>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        Build a Hardware-In-The-Loop (HITL) system designed to intentionally break things. Simultaneously inject malformed software packets and physical hardware faults to test the absolute limits of routing recovery.
+                    </p>
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/5">
+                        <h4 class="text-xs text-slate-400 uppercase tracking-widest mb-3 font-semibold">Hardware Roles</h4>
+                        <ul class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-red-400 text-xs mr-3 mt-0.5">RasPi</span> <span>The Chaos Controller using Scapy to flood malformed IP packets.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-red-400 text-xs mr-3 mt-0.5">Router</span> <span>The Device Under Test (DUT) subjected to the fuzzing.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-red-400 text-xs mr-3 mt-0.5">Uno</span> <span>Controls relays to sporadically sever ethernet wires/power lines.</span></li>
+                            <li class="flex items-start"><span class="hw-tag px-2 py-0.5 rounded font-mono text-red-400 text-xs mr-3 mt-0.5">ESP32</span> <span>Pings continuously to log the precise milliseconds of downtime.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+        </main>
+        
+        <footer class="mt-20 text-center text-slate-500 text-sm border-t border-slate-800/50 pt-8 pb-4">
+            <p class="font-mono">
+                <i class="fa-solid fa-code-branch mr-2"></i> Designed for 2026 Systems & Network Engineering Standards. <br/> 
+                Incorporating Zero Trust, NetDevOps, and Edge Resiliency.
+            </p>
+        </footer>
+    </div>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // 1. Filtering Logic
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const projects = document.querySelectorAll('.project-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove
