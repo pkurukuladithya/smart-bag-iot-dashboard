@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import "./App.css";
 import Auth from "./components/Auth";
@@ -9,6 +9,7 @@ function formatTime(d) {
   return new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
+// eslint-disable-next-line no-unused-vars
 function formatDateTime(d) {
   if (!d) return "—";
   return new Date(d).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -30,6 +31,7 @@ function getBatteryClass(pct) {
   return "low";
 }
 
+// eslint-disable-next-line no-unused-vars
 function shortId(id) {
   if (!id) return "";
   return id.slice(0, 8) + "…";
@@ -84,7 +86,7 @@ function Sidebar({ realtimeStatus }) {
 }
 
 /** Toast notification */
-function Toast({ text, onHide }) {
+function Toast({ text }) {
   if (!text) return null;
   return (
     <div className="toast-container" role="status" aria-live="polite">
@@ -610,7 +612,7 @@ function App() {
   const [createError, setCreateError] = useState("");
 
   /* ── load bags ── */
-  async function loadBags() {
+  const loadBags = useCallback(async function loadBags() {
     const { data, error } = await supabase
       .from("bags")
       .select("*")
@@ -623,10 +625,8 @@ function App() {
     }
 
     setBags(data || []);
-    if (!selectedBag && data && data.length > 0) {
-      setSelectedBag(data[0]);
-    }
-  }
+    setSelectedBag((current) => current || data?.[0] || null);
+  }, []);
 
   /* ── create bag ── */
   async function createNewBag(bagCode, childName, parentName) {
@@ -735,12 +735,13 @@ function App() {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [loadBags]);
 
   /* ── realtime subscriptions ── */
   useEffect(() => {
     if (!selectedBag?.id) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadTelemetryForBag(selectedBag.id);
     loadDeviceStatusForBag(selectedBag.id);
 

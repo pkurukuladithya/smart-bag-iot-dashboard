@@ -15,17 +15,36 @@ from supabase import create_client
 # ============================================================
 
 load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(__file__), "..", "smart-bag-iot-dashboard", ".env"))
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+SIMULATOR_AUTH_EMAIL = os.getenv("SIMULATOR_AUTH_EMAIL")
+SIMULATOR_AUTH_PASSWORD = os.getenv("SIMULATOR_AUTH_PASSWORD")
+SUPABASE_PUBLIC_KEY = os.getenv("SUPABASE_ANON_KEY") or os.getenv("VITE_SUPABASE_ANON_KEY")
+SUPABASE_ADMIN_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_SECRET_KEY")
+SUPABASE_KEY = SUPABASE_PUBLIC_KEY if SIMULATOR_AUTH_EMAIL and SIMULATOR_AUTH_PASSWORD else (SUPABASE_ADMIN_KEY or SUPABASE_PUBLIC_KEY)
 DEFAULT_BAG_ID = os.getenv("BAG_ID", "")
 
-if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+if not SUPABASE_URL or not SUPABASE_KEY:
     raise ValueError(
-        "Missing .env values. Please check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY."
+        "Missing .env values. Please set SUPABASE_URL and either "
+        "SUPABASE_SERVICE_ROLE_KEY, SUPABASE_SECRET_KEY, or SUPABASE_ANON_KEY."
     )
 
-supabase = create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+
+def authenticate_simulator_if_configured():
+    """Use normal Supabase auth when the simulator is configured with an anon key."""
+    if not SIMULATOR_AUTH_EMAIL or not SIMULATOR_AUTH_PASSWORD:
+        return None
+
+    return supabase.auth.sign_in_with_password(
+        {
+            "email": SIMULATOR_AUTH_EMAIL,
+            "password": SIMULATOR_AUTH_PASSWORD,
+        }
+    )
 
 
 # ============================================================
@@ -44,6 +63,7 @@ class SmartBagSimulator:
         self.device_online = False
 
         self.create_ui()
+        self.authenticate()
 
         # Auto offline when GUI window closes normally
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -276,6 +296,19 @@ class SmartBagSimulator:
         else:
             self.log("No default BAG_ID found in .env. Paste Bag ID manually.")
 
+    def authenticate(self):
+        try:
+            auth_response = authenticate_simulator_if_configured()
+            if auth_response and auth_response.user:
+                self.log(f"Simulator signed in as {auth_response.user.email}.")
+            elif SIMULATOR_AUTH_EMAIL or SIMULATOR_AUTH_PASSWORD:
+                self.log("Simulator auth credentials are incomplete; running without sign-in.")
+            else:
+                self.log("No simulator login configured. Service/secret key must allow writes.")
+        except Exception as e:
+            self.log(f"ERROR signing simulator in: {e}")
+            messagebox.showerror("Supabase Auth Error", str(e))
+
     # ------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------
@@ -336,6 +369,23 @@ class SmartBagSimulator:
         self.status_text.insert(tk.END, f"[{timestamp}] {message}\n")
         self.status_text.see(tk.END)
 
+    def explain_supabase_write_error(self, error):
+        text = str(error)
+        if "row-level security" in text or "ON CONFLICT" in text:
+            return (
+                f"{error}\n\nRun supabase-telemetry-rls-fix.sql in the "
+                "Supabase SQL Editor. It adds the device_status bag_id "
+                "unique index and the authenticated simulator write policies."
+            )
+        if "Unregistered API key" in text:
+            return (
+                f"{error}\n\nThe configured service key is not valid for this "
+                "Supabase project. Use a fresh service_role/secret key, or use "
+                "SUPABASE_ANON_KEY with SIMULATOR_AUTH_EMAIL and "
+                "SIMULATOR_AUTH_PASSWORD."
+            )
+        return text
+
     # ------------------------------------------------------------
     # Supabase functions
     # ------------------------------------------------------------
@@ -380,15 +430,23 @@ class SmartBagSimulator:
         if not self.validate_basic_fields():
             return False
 
+        now = self.now_iso()
         payload = {
             "device_id": self.get_device_id(),
             "bag_id": self.get_bag_id(),
             "is_online": is_online,
-            "last_seen": self.now_iso(),
-            "updated_at": self.now_iso(),
+            "last_seen": now,
+            "updated_at": now,
         }
 
-        supabase.table("device_status").upsert(payload).execute()
+        try:
+            supabase.table("device_status").upsert(payload, on_conflict="bag_id").execute()
+        except Exception as first_error:
+            # Some existing schemas use device_id as the unique key instead of bag_id.
+            try:
+                supabase.table("device_status").upsert(payload, on_conflict="device_id").execute()
+            except Exception as second_error:
+                raise RuntimeError(self.explain_supabase_write_error(first_error)) from second_error
         return True
 
     def build_telemetry_payload(self):
@@ -444,8 +502,9 @@ class SmartBagSimulator:
             self.log("-" * 100)
 
         except Exception as e:
-            self.log(f"ERROR sending telemetry: {e}")
-            messagebox.showerror("Supabase Error", str(e))
+            message = self.explain_supabase_write_error(e)
+            self.log(f"ERROR sending telemetry: {message}")
+            messagebox.showerror("Supabase Error", message)
 
     # ------------------------------------------------------------
     # Device controls
@@ -482,8 +541,9 @@ class SmartBagSimulator:
             self.log(f"Bag ID: {self.get_bag_id()}")
 
         except Exception as e:
-            self.log(f"ERROR turning ON: {e}")
-            messagebox.showerror("Supabase Error", str(e))
+            message = self.explain_supabase_write_error(e)
+            self.log(f"ERROR turning ON: {message}")
+            messagebox.showerror("Supabase Error", message)
 
     def turn_device_off(self):
         try:

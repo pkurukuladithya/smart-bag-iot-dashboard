@@ -1,16 +1,43 @@
-# React + Vite
+# LittleGurd Smart Bag IoT Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React dashboard for monitoring smart bag telemetry sent by the Python desktop simulator through Supabase.
 
-Currently, two official plugins are available:
+## 1. Supabase setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Run `../migrations.sql` in the Supabase SQL Editor before using the simulator. It creates/updates:
 
-## React Compiler
+- `bags`
+- `telemetry`
+- `device_status`
+- Row Level Security policies for the dashboard
+- Authenticated simulator write policies
+- The `device_status.bag_id` unique index required for upsert
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 2. Dashboard env
 
-## Expanding the ESLint configuration
+Create `.env` from `.env.example`:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-or-publishable-key
+```
+
+## 3. Run dashboard
+
+```bash
+npm install
+npm run dev
+```
+
+Open the Vite URL, sign in, create/select a bag, then copy its Bag ID.
+
+## 4. Run simulator
+
+From `../smart-bag-simulator`:
+
+```bash
+pip install -r requirements.txt
+python simulator_gui.py
+```
+
+Paste the dashboard Bag ID into the simulator, click `Turn ON`, then click `Send Once` or `Start Auto Send`.
